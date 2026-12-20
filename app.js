@@ -312,11 +312,12 @@ function skyline(days, onHover) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' }); }
   catch { canvas.remove(); return null; }
   const small = Math.min(innerWidth, innerHeight) < 700;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = !small;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // ponytail: light + towers are static after grow, so bake the shadow map
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#060608');
@@ -328,7 +329,7 @@ function skyline(days, onHover) {
   key.position.set(-18, 34, 22);
   key.castShadow = true;
   Object.assign(key.shadow.camera, { left: -34, right: 34, top: 14, bottom: -14, near: 1, far: 90 });
-  key.shadow.mapSize.set(2048, 1024);
+  key.shadow.mapSize.set(1024, 512);
   key.shadow.bias = -0.0008;
   scene.add(key);
   const rim = new THREE.DirectionalLight(ACCENT.github, 3);
@@ -378,9 +379,11 @@ function skyline(days, onHover) {
   const ray = new THREE.Raycaster();
   let hovered = -1, last = performance.now();
 
+  let dirty = true, lastOp = '';
+  const near = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 2e-3;
   const resize = () => {
     const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h, false); dirty = true;
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   };
@@ -403,18 +406,24 @@ function skyline(days, onHover) {
 
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    if (growing) grow(now);
+    const wasGrowing = growing;
+    if (growing) { grow(now); renderer.shadowMap.needsUpdate = true; }
+    // ponytail: skip frames when camera, pointer and tint have settled (idle = 0 GPU)
+    let delta = Math.abs(ptr.x - ptr.sx) + Math.abs(ptr.y - ptr.sy);
+    for (const p in tgt) delta += Math.abs(tgt[p] - cur[p]);
+    if (!wasGrowing && !dirty && !ptr.moved && delta < 1e-4 && near(mat.color, tint)) return;
+    dirty = delta > 1e-4 || !near(mat.color, tint);
     const k = reduce ? 1 : 1 - Math.exp(-dt * 3.2);
     for (const p in tgt) cur[p] += (tgt[p] - cur[p]) * k;
     ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k;
     mat.color.lerp(tint, k); rim.color.lerp(tint, k);
+    if (near(mat.color, tint)) { mat.color.copy(tint); rim.color.copy(tint); }
 
-    const drift = reduce ? 0 : Math.sin(now / 9000) * 0.06;
-    const az = cur.az + drift + ptr.sx * 0.12, el = Math.min(Math.max(cur.el - ptr.sy * 0.05, 0.05), 1.45);
+    const az = cur.az + ptr.sx * 0.12, el = Math.min(Math.max(cur.el - ptr.sy * 0.05, 0.05), 1.45);
     const r = cur.r * (cam.aspect < 1 ? 1 + (1 - cam.aspect) * 0.9 : 1);
     cam.position.set(r * Math.cos(el) * Math.sin(az), r * Math.sin(el) + cur.ty, r * Math.cos(el) * Math.cos(az));
     cam.lookAt(0, cur.ty + 1.5, 0);
-    canvas.style.opacity = cur.op.toFixed(3);
+    const op = cur.op.toFixed(3); if (op !== lastOp) canvas.style.opacity = lastOp = op;
 
     if (fine && ptr.moved) {
       ptr.moved = false;
