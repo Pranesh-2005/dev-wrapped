@@ -1,0 +1,15 @@
+{
+  "owner": "Pranesh-2005",
+  "items": [
+    {
+      "name": "RewardPointsSite",
+      "platform": "huggingface",
+      "url": "https://huggingface.co/spaces/PraneshJs/RewardPointsSite",
+      "requests": 181400,
+      "estimated": true,
+      "users": 5448,
+      "usersLabel": "students",
+      "note": "Measured by the Bitsathy-ELT pipeline: 152,778 requests Sep 25 to Nov 12; rest of the year extrapolated at November's daily rate"
+    }
+  ]
+}

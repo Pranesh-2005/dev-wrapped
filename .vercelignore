@@ -1,0 +1,7 @@
+.env
+.env.local
+.playwright-mcp/
+scripts/
+.github/
+node_modules/
+examples/
