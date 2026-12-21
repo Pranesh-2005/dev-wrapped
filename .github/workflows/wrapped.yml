@@ -2,9 +2,10 @@ name: Refresh my Wrapped data
 
 # Fetches your stats and commits data.json. Your host (Vercel, Netlify, Pages...) redeploys from that push.
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 6 * * 1" # every Monday, so the year keeps filling in
+  workflow_dispatch: # manual only, so your wrapped stays a static snapshot
+  # Want it to refresh itself? Uncomment:
+  # schedule:
+  #   - cron: "0 6 * * 1" # every Monday
 
 permissions:
   contents: write
