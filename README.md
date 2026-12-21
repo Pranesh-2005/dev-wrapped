@@ -33,6 +33,8 @@ Your GitHub contribution calendar becomes a 3D city: one tower per day, grown fr
 
    | Name | Kind | What |
    |---|---|---|
+   > The refresh Action only runs when at least one of `VERCEL_TOKEN`, `CLOUDFLARE_API_TOKEN`, `HF_TOKEN` or `GH_PAT` is set; with none, it skips and never touches `data.json`.
+
    | `GH_PAT` | secret | optional; a classic token with `read:user` adds private contribution counts |
    | `VERCEL_TOKEN` | secret | [vercel.com/account/tokens](https://vercel.com/account/tokens); comma-separate several tokens to cover multiple accounts. Teams are discovered automatically |
    | `VERCEL_TEAM_ID` | variable | optional, `team_…` (comma-separated); only to restrict which teams are read |

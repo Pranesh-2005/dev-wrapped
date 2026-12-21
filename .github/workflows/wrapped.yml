@@ -15,10 +15,23 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # No provider token at all -> nothing to refresh: skip, so data.json is never overwritten or committed.
+      - name: Check tokens
+        id: tok
+        env:
+          T1: ${{ secrets.VERCEL_TOKEN }}
+          T2: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          T3: ${{ secrets.HF_TOKEN }}
+          T4: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -n "$T1$T2$T3$T4" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::No token secret set (VERCEL_TOKEN, CLOUDFLARE_API_TOKEN, HF_TOKEN or GH_PAT): refresh skipped."; fi
+      - if: steps.tok.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.tok.outputs.ok == 'true'
+        uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Fetch stats
+        if: steps.tok.outputs.ok == 'true'
         run: node scripts/fetch.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
@@ -34,6 +47,7 @@ jobs:
           EXCLUDE_LANGS: ${{ vars.EXCLUDE_LANGS }}
           YEAR: ${{ vars.YEAR }}
       - name: Commit refreshed data
+        if: steps.tok.outputs.ok == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
