@@ -33,8 +33,6 @@ Your GitHub contribution calendar becomes a 3D city: one tower per day, grown fr
 
    | Name | Kind | What |
    |---|---|---|
-   > The refresh Action only runs when at least one of `VERCEL_TOKEN`, `CLOUDFLARE_API_TOKEN`, `HF_TOKEN` or `GH_PAT` is set; with none, it skips and never touches `data.json`.
-
    | `GH_PAT` | secret | optional; a classic token with `read:user` adds private contribution counts |
    | `VERCEL_TOKEN` | secret | [vercel.com/account/tokens](https://vercel.com/account/tokens); comma-separate several tokens to cover multiple accounts. Teams are discovered automatically |
    | `VERCEL_TEAM_ID` | variable | optional, `team_…` (comma-separated); only to restrict which teams are read |
@@ -47,6 +45,8 @@ Your GitHub contribution calendar becomes a 3D city: one tower per day, grown fr
    | `EXCLUDE_REPOS` | variable | optional comma list of repos to hide from top repos (`name` or `owner/name`) |
    | `EXCLUDE_LANGS` | variable | optional comma list of languages to drop from the mix (percentages are recomputed) |
    | `YEAR` | variable | optional. Defaults to the current year; in January it finishes the previous year |
+
+   The refresh Action only runs when at least one of `VERCEL_TOKEN`, `CLOUDFLARE_API_TOKEN`, `HF_TOKEN` or `GH_PAT` is set. With none, it skips and never touches `data.json`.
 
 4. **Actions → Refresh my Wrapped data → Run workflow.** It fetches your stats, commits `data.json`, and Vercel redeploys from the push. It refreshes every Monday. A provider that fails keeps its previous values instead of wiping them. The first refresh replaces the data that ships with this repo: previous values are only reused when `data.json` has the same year and `owner` as you. Also replace `extra.json` and `docs/preview.jpg` with your own (or delete them), and swap the `og:image`, `twitter:image` and `og:url` in `index.html` for your absolute deployed URL.
 
