@@ -433,4 +433,4 @@ a.chip:hover { border-color: color-mix(in oklab, var(--c) 55%, transparent); bac
   .tc-s { padding: .5rem .6rem; }
   .tc-s b { font-size: 1.25rem; }
 }
-.foot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.foot { max-width: 100%; text-wrap: balance; }
