@@ -26,7 +26,7 @@ const FROM = new Date(Date.UTC(YEAR, 0, 1));
 const TO = new Date(Date.UTC(YEAR, 11, 31, 23, 59, 59));
 const inYear = (d) => { const t = new Date(d); return t >= FROM && t <= TO; };
 const log = (...a) => console.log('·', ...a);
-const skip = (...a) => (log(...a), null); // not configured: null (keeps nothing). Real failures throw -> undefined -> previous values kept
+const skip = (...a) => (log(...a), null); // not configured: null. Failures throw -> undefined. Either way the same-owner previous value is kept
 const list = (v) => (v || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
 let prevRaw; // last data.json for the same year (used to keep values a flaky API couldn't refresh)
 try { const j = JSON.parse(readFileSync('data.json', 'utf8')); if (j.year === YEAR) prevRaw = j; } catch {}
@@ -310,7 +310,7 @@ const prev = prevRaw && (!owner || (prevRaw.owner && same(prevRaw.owner, owner))
 if (vc && prev?.vercel) for (const k of ['requests', 'requestsMonthly', 'functionInvocations', 'requestsByAccount', 'topProjectsByRequests']) {
   if (vc[k] === undefined && prev.vercel[k] !== undefined) { vc[k] = prev.vercel[k]; log(`kept previous vercel.${k}`); }
 }
-const keep = (k, v) => (v !== undefined ? v : prev?.[k] !== undefined ? (log(`kept previous ${k}`), prev[k]) : undefined);
+const keep = (k, v) => (v != null ? v : prev?.[k] !== undefined ? (log(`kept previous ${k}`), prev[k]) : undefined);
 // manual sources: ./extra.json is an array, { requests: [...] } or { owner?, items: [...] }; ignored when its owner differs
 let extra;
 if (existsSync('extra.json')) try {

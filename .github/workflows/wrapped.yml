@@ -15,16 +15,14 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      # No provider token at all -> nothing to refresh: skip, so data.json is never overwritten or committed.
+      # Refresh only when BOTH required tokens are set; otherwise skip, so data.json is never touched or committed.
       - name: Check tokens
         id: tok
         env:
           T1: ${{ secrets.VERCEL_TOKEN }}
           T2: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          T3: ${{ secrets.HF_TOKEN }}
-          T4: ${{ secrets.GH_PAT }}
         run: |
-          if [ -n "$T1$T2$T3$T4" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::No token secret set (VERCEL_TOKEN, CLOUDFLARE_API_TOKEN, HF_TOKEN or GH_PAT): refresh skipped."; fi
+          if [ -n "$T1" ] && [ -n "$T2" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::Set both VERCEL_TOKEN and CLOUDFLARE_API_TOKEN to enable the refresh: skipped."; fi
       - if: steps.tok.outputs.ok == 'true'
         uses: actions/checkout@v4
       - if: steps.tok.outputs.ok == 'true'
