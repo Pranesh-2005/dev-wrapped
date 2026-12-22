@@ -5,3 +5,4 @@ scripts/
 .github/
 node_modules/
 examples/
+brag-output/

@@ -1,17 +1,19 @@
 <div align="center">
 
-# Dev Wrapped
+# My 2026 Wrapped
 
-**Your developer year, as a 3D story.**
+**Spotify Wrapped, but for my developer year. In 3D.**
 GitHub · Vercel · Hugging Face · PyPI · Cloudflare
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Pranesh-2005/dev-wrapped)
+[**▶ See my 2026 Wrapped**](https://pranesh2026-wrapped.vercel.app/) &nbsp;·&nbsp; [**Make yours ↓**](#make-yours)
 
-![Dev Wrapped preview](docs/preview.jpg)
+[![Use this template](https://img.shields.io/badge/Use%20this%20template-2ea44f?style=for-the-badge&logo=github)](https://github.com/Pranesh-2005/dev-wrapped/generate) [![Fork](https://img.shields.io/badge/Fork-24292f?style=for-the-badge&logo=github)](https://github.com/Pranesh-2005/dev-wrapped/fork) [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Pranesh-2005/dev-wrapped)
 
-**Live demo:** _add your deployed URL here_
+![My 2026 Wrapped preview](docs/preview.jpg)
 
 </div>
+
+This is my 2026 developer year: 19.1M requests served, a 281-day streak, 270 deploys and 7 new PyPI packages. **Fork it or use it as a template and it becomes yours in about 2 minutes.**
 
 Your GitHub contribution calendar becomes a 3D city: one tower per day, grown from the ground up. Scroll and the camera flies around it while the story tells you your year, and ends with your persona as a collectible card you can flip and share.
 
